@@ -24,9 +24,9 @@ async function api(path, init = {}) {
 const ema = (xs, n) => { const k = 2 / (n + 1); let e = xs[0]; for (const x of xs.slice(1)) e = x * k + e * (1 - k); return e; };
 
 async function signal(sym) {
-  const r = await fetch(`https://api.binance.com/api/v3/klines?symbol=${BINANCE[sym]}&interval=15m&limit=60`);
-  if (!r.ok) throw new Error(`binance ${r.status}`);
-  const closes = (await r.json()).map(k => Number(k[4]));
+  const r = await fetch(`https://api.exchange.coinbase.com/products/${sym}/candles?granularity=900`, { headers: { 'user-agent': 'Mozilla/5.0' } });
+  if (!r.ok) throw new Error(`coinbase ${r.status}`);
+  const closes = (await r.json()).slice(0, 60).map(k => Number(k[4])).reverse();
   const price = closes[closes.length - 1];
   const diff = (ema(closes, 8) - ema(closes, 21)) / ema(closes, 21);
   return { price, diff };
@@ -46,7 +46,7 @@ async function tick() {
   const equity = Number(acct.equity ?? acct.cash ?? 100000);
   const positions = await api('/v1/positions');
   const pos = {};
-  for (const p of (positions.positions || positions || [])) pos[p.symbol] = Number(p.qty ?? p.quantity ?? 0);
+  for (const p of (positions.items || positions.positions || [])) pos[p.symbol] = Number(p.qty ?? p.quantity ?? 0);
   for (const sym of SYMBOLS) {
     const { price, diff } = await signal(sym);
     const held = pos[sym] || 0;
