@@ -50,7 +50,7 @@ async function tick() {
   for (const sym of SYMBOLS) {
     const { price, diff } = await signal(sym);
     const held = pos[sym] || 0;
-    const target = diff > 0.0015 ? (equity * MAX_FRAC) / price : 0;
+    const target = diff > 0.0002 ? (equity * MAX_FRAC) / price : 0;
     console.log(new Date().toISOString(), sym, 'price', price, 'emaDiff', diff.toFixed(5), 'held', held, 'target', target.toFixed(6));
     if (target > held * 1.2 && target - held > 0.0001) await order(sym, 'buy', target - held);
     else if (target === 0 && held > 0.0001) await order(sym, 'sell', held);
