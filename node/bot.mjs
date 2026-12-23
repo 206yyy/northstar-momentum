@@ -35,7 +35,7 @@ async function signal(sym) {
 async function order(sym, side, qty) {
   counter += 1;
   writeFileSync(STATE, JSON.stringify({ counter }));
-  const body = { client_order_id: `mf1.${COMMIT8}.${counter}`, symbol: sym, asset_class: 'crypto', side, type: 'market', qty: qty.toFixed(6), time_in_force: 'gtc' };
+  const body = { client_order_id: `mf1.${COMMIT8}.${counter}`, symbol: sym, asset_class: 'crypto', side, type: 'market', qty: (Math.floor(qty*1e6)/1e6).toFixed(6), time_in_force: 'gtc' };
   const res = await api('/v1/orders', { method: 'POST', body: JSON.stringify(body) });
   console.log(new Date().toISOString(), side, sym, body.qty, res.order?.status, body.client_order_id);
   return res;
